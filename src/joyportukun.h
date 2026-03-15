@@ -343,6 +343,18 @@ JPU_DEF int jpu_open(JpuDevice* dev, const char* port_name) {
       jpu_close(dev);
       return 0;
     }
+
+    EscapeCommFunction(dev->handle, CLRRTS);
+    EscapeCommFunction(dev->handle, CLRDTR);
+    jpu_sleep_ms(20u);
+
+    PurgeComm(dev->handle, PURGE_RXCLEAR | PURGE_TXCLEAR | PURGE_RXABORT | PURGE_TXABORT);
+
+    EscapeCommFunction(dev->handle, SETRTS);
+    EscapeCommFunction(dev->handle, SETDTR);
+    jpu_sleep_ms(50u);
+
+    PurgeComm(dev->handle, PURGE_RXCLEAR | PURGE_TXCLEAR | PURGE_RXABORT | PURGE_TXABORT);
   }
 #else
   {
@@ -413,6 +425,9 @@ JPU_DEF void jpu_close(JpuDevice* dev) {
 
 #ifdef _WIN32
   if (dev->handle != INVALID_HANDLE_VALUE) {
+    EscapeCommFunction(dev->handle, CLRRTS);
+    EscapeCommFunction(dev->handle, CLRDTR);
+    jpu_sleep_ms(20u);
     PurgeComm(dev->handle, PURGE_RXCLEAR | PURGE_TXCLEAR | PURGE_RXABORT | PURGE_TXABORT);
     CloseHandle(dev->handle);
   }

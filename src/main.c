@@ -64,7 +64,9 @@ static void print_usage(const char* argv0) {
 
 static void app_cleanup(void) {
   if (g_dev_initialized && g_dev.is_open) {
+    printf("Finalizing JoyPortUkun...\n");
     jpu_close(&g_dev);
+    printf("JoyPortUkun has been closed cleanly.\n");
   }
 }
 
@@ -84,10 +86,15 @@ int main(int argc, char** argv) {
 
   atexit(app_cleanup);
 
+  printf("Initializing JoyPortUkun on %s...\n", argv[1]);
+
   if (!jpu_open(&g_dev, argv[1])) {
-    fprintf(stderr, "Open failed: %s\n", jpu_last_error());
+    fprintf(stderr, "Initialization failed: %s\n", jpu_last_error());
     return 1;
   }
+
+  printf("JoyPortUkun connection established.\n");
+  printf("Running the version handshake...\n");
 
   if (!jpu_get_version(&g_dev, version)) {
     fprintf(stderr, "Version query failed: %s\n", jpu_last_error());
@@ -98,16 +105,19 @@ int main(int argc, char** argv) {
   printf("Command mode: %s\n", g_dev.command_old_mode ? "old" : "new");
 
   if (!jpu_enter_command_mode(&g_dev)) {
-    fprintf(stderr, "Could not enter command mode: %s\n", jpu_last_error());
+    fprintf(stderr, "Failed to enter command mode: %s\n", jpu_last_error());
     return 1;
   }
+
+  printf("Command mode is ready.\n");
+  printf("Configuring JoyPortUkun for joystick input...\n");
 
   if (!jpu_initialize_for_input(&g_dev)) {
-    fprintf(stderr, "Input initialization failed: %s\n", jpu_last_error());
+    fprintf(stderr, "Joystick input setup failed: %s\n", jpu_last_error());
     return 1;
   }
 
-  printf("Polling started. Press Ctrl+C to stop.\n\n");
+  printf("JoyPortUkun is ready. Polling has started. Press Ctrl+C to stop.\n\n");
 
   for (;;) {
     if (!jpu_read_snapshot(&g_dev, &snapshot)) {
