@@ -1,7 +1,11 @@
 #include "joyportukun.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+static JpuDevice g_dev;
+static int g_dev_initialized = 0;
 
 static void print_version(const uint8_t version[7]) {
   int i;
@@ -35,18 +39,36 @@ static void print_buttons(const char* name, uint8_t raw, const JpuButtons* b) {
   );
 }
 
+static const char* app_name_from_path(const char* path) {
+  const char* name;
+  const char* p;
+
+  name = path;
+  for (p = path; *p != '\0'; ++p) {
+    if (*p == '/' || *p == '\\') {
+      name = p + 1;
+    }
+  }
+  return *name != '\0' ? name : path;
+}
+
 static void print_usage(const char* argv0) {
+  const char* app_name = app_name_from_path(argv0);
   fprintf(stderr,
           "Usage: %s <serial-port>\n"
-          "Examples:\n"
-          "  Windows: %s COM5\n"
-          "  macOS  : %s /dev/cu.usbmodemXXXX\n"
-          "  Ubuntu : %s /dev/ttyACM0\n",
-          argv0, argv0, argv0, argv0);
+          "Example:\n"
+          "  %s COM5\n",
+          app_name,
+          app_name);
+}
+
+static void app_cleanup(void) {
+  if (g_dev_initialized && g_dev.is_open) {
+    jpu_close(&g_dev);
+  }
 }
 
 int main(int argc, char** argv) {
-  JpuDevice dev;
   JpuSnapshot snapshot;
   JpuSnapshot previous;
   uint8_t version[7];
@@ -56,39 +78,39 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  jpu_init_device(&dev);
+  jpu_init_device(&g_dev);
+  g_dev_initialized = 1;
   memset(&previous, 0xFF, sizeof(previous));
 
-  if (!jpu_open(&dev, argv[1])) {
+  atexit(app_cleanup);
+
+  if (!jpu_open(&g_dev, argv[1])) {
     fprintf(stderr, "Open failed: %s\n", jpu_last_error());
     return 1;
   }
 
-  if (!jpu_get_version(&dev, version)) {
+  if (!jpu_get_version(&g_dev, version)) {
     fprintf(stderr, "Version query failed: %s\n", jpu_last_error());
-    jpu_close(&dev);
     return 1;
   }
 
   print_version(version);
-  printf("Command mode: %s\n", dev.command_old_mode ? "old" : "new");
+  printf("Command mode: %s\n", g_dev.command_old_mode ? "old" : "new");
 
-  if (!jpu_enter_command_mode(&dev)) {
+  if (!jpu_enter_command_mode(&g_dev)) {
     fprintf(stderr, "Could not enter command mode: %s\n", jpu_last_error());
-    jpu_close(&dev);
     return 1;
   }
 
-  if (!jpu_initialize_for_input(&dev)) {
+  if (!jpu_initialize_for_input(&g_dev)) {
     fprintf(stderr, "Input initialization failed: %s\n", jpu_last_error());
-    jpu_close(&dev);
     return 1;
   }
 
   printf("Polling started. Press Ctrl+C to stop.\n\n");
 
   for (;;) {
-    if (!jpu_read_snapshot(&dev, &snapshot)) {
+    if (!jpu_read_snapshot(&g_dev, &snapshot)) {
       fprintf(stderr, "Read failed: %s\n", jpu_last_error());
       break;
     }
@@ -103,6 +125,5 @@ int main(int argc, char** argv) {
     jpu_sleep_ms(50);
   }
 
-  jpu_close(&dev);
   return 0;
 }

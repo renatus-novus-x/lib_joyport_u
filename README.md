@@ -33,17 +33,17 @@ cmake --build build --config Release
 Typical executable locations:
 
 ```text
-Windows: build\Release\lib_joyport_u_sample.exe
-macOS  : build/lib_joyport_u_sample
-Ubuntu : build/lib_joyport_u_sample
+Windows: build\Release\sample.exe
+macOS  : build/sample
+Ubuntu : build/sample
 ```
 
 ## Run
 
 ```text
-Windows: build\Release\lib_joyport_u_sample.exe COM5
-macOS  : ./build/lib_joyport_u_sample /dev/cu.usbmodemXXXX
-Ubuntu : ./build/lib_joyport_u_sample /dev/ttyACM0
+Windows: build\Release\sample.exe COM5
+macOS  : ./build/sample /dev/cu.usbmodemXXXX
+Ubuntu : ./build/sample /dev/ttyACM0
 ```
 
 Replace the serial port name with the one used by your JoyPortUkun device.
