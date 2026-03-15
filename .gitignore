@@ -1,0 +1,10 @@
+/build/
+/.vs/
+/CMakeFiles/
+/CMakeCache.txt
+/*.obj
+/*.o
+/*.exe
+/*.ilk
+/*.pdb
+/*.user
