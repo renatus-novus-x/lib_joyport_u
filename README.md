@@ -1,3 +1,7 @@
+[![windows](https://github.com/renatus-novus-x/lib_joyport_u/workflows/windows/badge.svg)](https://github.com/renatus-novus-x/lib_joyport_u/actions?query=workflow%3Awindows)
+[![macos](https://github.com/renatus-novus-x/lib_joyport_u/workflows/macos/badge.svg)](https://github.com/renatus-novus-x/lib_joyport_u/actions?query=workflow%3Amacos)
+[![ubuntu](https://github.com/renatus-novus-x/lib_joyport_u/workflows/ubuntu/badge.svg)](https://github.com/renatus-novus-x/lib_joyport_u/actions?query=workflow%3Aubuntu)
+
 # lib_joyport_u
 
 `lib_joyport_u` is a cross-platform C library for JoyPortUkun serial I/O.
