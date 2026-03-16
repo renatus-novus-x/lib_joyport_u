@@ -1,4 +1,5 @@
 #include "joyportukun.h"
+#include "platform.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,6 +64,8 @@ static void print_usage(const char* argv0) {
 }
 
 static void app_cleanup(void) {
+  platform_shutdown();
+
   if (g_dev_initialized && g_dev.is_open) {
     printf("Finalizing JoyPortUkun...\n");
     jpu_close(&g_dev);
@@ -117,9 +120,18 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  printf("JoyPortUkun is ready. Polling has started. Press Ctrl+C to stop.\n\n");
+  if (!platform_init()) {
+    fprintf(stderr, "Platform initialization failed: %s\n", platform_last_error());
+    return 1;
+  }
+
+  printf("JoyPortUkun is ready. Polling has started. Press ESC to stop cleanly.\n\n");
 
   for (;;) {
+    if (platform_poll_exit_requested()) {
+      printf("ESC detected. Stopping...\n");
+      break;
+    }
     if (!jpu_read_snapshot(&g_dev, &snapshot)) {
       fprintf(stderr, "Read failed: %s\n", jpu_last_error());
       break;
@@ -132,7 +144,7 @@ int main(int argc, char** argv) {
       previous = snapshot;
     }
 
-    jpu_sleep_ms(50);
+    platform_sleep_ms(50);
   }
 
   return 0;
